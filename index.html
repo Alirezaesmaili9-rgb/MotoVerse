@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>MotoVerse | همراه هوشمند موتورسوار</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue:#2563EB; --blue-h:#1D4ED8; --blue-l:#DBEAFE;
+  --cyan:#06B6D4; --cyan-l:#CFFAFE;
+  --purple:#7C3AED; --pink:#EC4899;
+  --green:#22C55E; --warn:#F59E0B; --red:#EF4444;
+  --bg:#F8FAFC; --surface:#FFFFFF; --surface2:#F1F5F9;
+  --ink:#0F172A; --ink2:#475569; --muted:#94A3B8;
+  --line:#E2E8F0;
+  --r-card:20px; --r-btn:16px; --r-inp:14px; --r-sheet:28px;
+  --shadow-card:0 8px 24px rgba(15,23,42,.06);
+  --shadow-float:0 12px 32px rgba(37,99,235,.25);
+  --font:'Vazirmatn',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);font-family:var(--font);color:var(--ink);overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+a{text-decoration:none;color:inherit}
+img{display:block;max-width:100%}
+
+/* ── APP SHELL ── */
+#app-shell{display:flex;flex-direction:column;height:100%;max-width:430px;margin:0 auto;position:relative;background:var(--bg);box-shadow:0 0 60px rgba(15,23,42,.12)}
+
+/* ── SCREENS ── */
+#screens{flex:1;overflow:hidden;position:relative}
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;opacity:0;pointer-events:none;transition:opacity .22s ease}
+.screen.active{opacity:1;pointer-events:all}
+.screen-iframe{position:absolute;inset:0;border:none;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity .22s ease}
+.screen-iframe.active{opacity:1;pointer-events:all}
+
+/* ── TOP BAR ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 10px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.topbar-logo{display:flex;align-items:center;gap:8px}
+.topbar-logo svg{height:28px;width:auto}
+.topbar-actions{display:flex;gap:10px}
+.topbar-btn{width:38px;height:38px;border-radius:12px;background:var(--surface2);display:flex;align-items:center;justify-content:center;color:var(--ink2)}
+.topbar-btn svg{width:20px;height:20px}
+
+/* ── BOTTOM NAV ── */
+#bottom-nav{display:flex;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 8px;color:var(--muted);font-size:10px;font-weight:500;cursor:pointer;transition:color .18s;position:relative}
+.nav-item svg{width:22px;height:22px;stroke-width:1.7;transition:transform .2s}
+.nav-item.active{color:var(--blue)}
+.nav-item.active svg{transform:translateY(-1px)}
+.nav-dot{position:absolute;top:8px;right:calc(50% - 14px);width:7px;height:7px;background:var(--red);border-radius:50%;border:2px solid var(--surface)}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow-card);padding:18px}
+.card+.card{margin-top:12px}
+
+/* ── BIKE PROFILE CARD ── */
+.bike-card{background:linear-gradient(135deg,#2563EB 0%,#3B82F6 55%,#06B6D4 100%);border-radius:var(--r-card);padding:20px;color:#fff;position:relative;overflow:hidden}
+.bike-card::before{content:"";position:absolute;top:-40px;left:-40px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.06);pointer-events:none}
+.bike-card::after{content:"";position:absolute;bottom:-30px;right:-20px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.04);pointer-events:none}
+.bc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;position:relative;z-index:1}
+.bc-label{font-size:11px;color:rgba(255,255,255,.7);font-weight:500;margin-bottom:4px}
+.bc-name{font-size:18px;font-weight:800;line-height:1.2}
+.bc-year{font-size:13px;color:rgba(255,255,255,.7);margin-top:2px}
+.bc-edit{background:rgba(255,255,255,.15);border-radius:10px;padding:6px 12px;font-size:12px;color:#fff;font-weight:600;border:1px solid rgba(255,255,255,.2)}
+.bc-plate{position:relative;z-index:1}
+
+/* ── IRANIAN PLATE ── */
+.plate-wrap{display:inline-flex;background:#fff;border-radius:10px;padding:7px 10px;gap:8px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.plate-flag{display:flex;flex-direction:column;align-items:center;gap:1px}
+.plate-flag-img{width:28px;height:18px;border-radius:2px;overflow:hidden;display:grid;grid-template-rows:1fr 1fr 1fr}
+.flag-green{background:#239f40;flex:1}
+.flag-white{background:#fff;flex:1;border-top:1px solid #ddd;border-bottom:1px solid #ddd}
+.flag-red{background:#da0000;flex:1}
+.plate-ir{font-size:9px;font-weight:700;color:#003580;text-align:center;line-height:1.1;margin-top:2px}
+.plate-numbers{text-align:center}
+.plate-top-num{font-size:22px;font-weight:900;color:#1a1a1a;line-height:1;font-family:'Vazirmatn',sans-serif;letter-spacing:2px}
+.plate-bottom-num{font-size:20px;font-weight:900;color:#1a1a1a;line-height:1;font-family:'Vazirmatn',sans-serif;letter-spacing:1px}
+.plate-placeholder{color:#94A3B8;font-size:13px}
+
+/* ── SERVICE CARD ── */
+.service-card{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow-card);padding:16px 18px}
+.sc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sc-title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--ink)}
+.sc-title svg{color:var(--blue)}
+.sc-badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px}
+.sc-badge.ok{background:#DCFCE7;color:#16A34A}
+.sc-badge.warn{background:#FEF3C7;color:#D97706}
+.sc-badge.soon{background:#FEE2E2;color:#DC2626}
+.sc-progress{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:8px 0}
+.sc-bar{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .6s ease}
+.sc-info{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2)}
+.sc-km{font-weight:600;color:var(--ink)}
+.sc-log-btn{width:100%;margin-top:12px;height:40px;border-radius:12px;background:var(--blue-l);color:var(--blue);font-size:13px;font-weight:700;border:none;cursor:pointer}
+
+/* ── QUICK GRID ── */
+.section-title{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.section-title span{color:var(--muted);font-size:12px;font-weight:500}
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.quick-item{display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer}
+.qi-icon{width:54px;height:54px;border-radius:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(15,23,42,.08)}
+.qi-icon svg{width:26px;height:26px}
+.qi-label{font-size:11px;font-weight:600;color:var(--ink2);text-align:center;line-height:1.3}
+
+/* ── NEWS BANNER ── */
+.news-banner{background:linear-gradient(135deg,#0F172A,#1E293B);border-radius:var(--r-card);padding:0;overflow:hidden;position:relative;cursor:pointer}
+.nb-inner{padding:16px 18px}
+.nb-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(37,99,235,.3);border:1px solid rgba(37,99,235,.4);border-radius:20px;padding:3px 10px;font-size:10px;color:#93C5FD;font-weight:600;margin-bottom:8px}
+.nb-tag::before{content:"";width:6px;height:6px;background:#3B82F6;border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.nb-title{font-size:14px;font-weight:700;color:#fff;line-height:1.4;margin-bottom:6px}
+.nb-sub{font-size:12px;color:#94A3B8}
+.nb-scroll{display:flex;gap:10px;overflow-x:auto;padding:0 18px 16px;scrollbar-width:none}
+.nb-scroll::-webkit-scrollbar{display:none}
+.news-card{flex:0 0 200px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px;cursor:pointer}
+.news-card-tag{font-size:10px;color:#93C5FD;font-weight:600;margin-bottom:6px}
+.news-card-title{font-size:13px;font-weight:600;color:#fff;line-height:1.45}
+.news-card-time{font-size:11px;color:#64748B;margin-top:6px}
+
+/* ── MARKET GRID ── */
+.market-banner{border-radius:var(--r-card);padding:18px;color:#fff;margin-bottom:12px}
+.market-banner.parts{background:linear-gradient(135deg,var(--purple),#6D28D9)}
+.market-banner.accessories{background:linear-gradient(135deg,var(--pink),#BE185D)}
+.mb-label{font-size:11px;font-weight:600;opacity:.8;margin-bottom:4px}
+.mb-title{font-size:17px;font-weight:800;margin-bottom:4px}
+.mb-sub{font-size:12px;opacity:.75;margin-bottom:14px}
+.mb-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:700;color:#fff}
+
+.product-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.product-row::-webkit-scrollbar{display:none}
+.product-card{flex:0 0 150px;background:var(--surface);border-radius:16px;box-shadow:var(--shadow-card);overflow:hidden}
+.pc-img{height:100px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:36px}
+.pc-body{padding:10px}
+.pc-name{font-size:12px;font-weight:600;color:var(--ink);line-height:1.3;margin-bottom:4px}
+.pc-price{font-size:13px;font-weight:800;color:var(--blue)}
+.pc-add{width:100%;margin-top:8px;height:32px;border-radius:10px;background:var(--blue-l);color:var(--blue);font-size:12px;font-weight:700}
+
+/* ── SERVICE CENTERS ── */
+.center-card{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border-radius:16px;box-shadow:var(--shadow-card);padding:14px}
+.center-card+.center-card{margin-top:10px}
+.cc-icon{width:46px;height:46px;border-radius:14px;background:var(--blue-l);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cc-icon svg{width:24px;height:24px;color:var(--blue)}
+.cc-info{flex:1;min-width:0}
+.cc-name{font-size:14px;font-weight:700;margin-bottom:3px}
+.cc-addr{font-size:12px;color:var(--ink2);line-height:1.5;margin-bottom:6px}
+.cc-tags{display:flex;gap:6px;flex-wrap:wrap}
+.cc-tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--surface2);color:var(--ink2)}
+.cc-actions{display:flex;gap:6px;margin-top:8px}
+.cc-btn{flex:1;height:32px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer}
+.cc-btn.primary{background:var(--blue);color:#fff}
+.cc-btn.ghost{background:var(--surface2);color:var(--ink2)}
+
+/* ── EMERGENCY SCREEN ── */
+.emergency-hero{background:linear-gradient(135deg,#EF4444,#DC2626);border-radius:var(--r-card);padding:24px 20px;color:#fff;text-align:center;margin-bottom:16px}
+.eh-icon{width:70px;height:70px;background:rgba(255,255,255,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;border:2px solid rgba(255,255,255,.3)}
+.eh-icon svg{width:36px;height:36px}
+.eh-title{font-size:20px;font-weight:800;margin-bottom:6px}
+.eh-sub{font-size:13px;opacity:.85;line-height:1.6}
+.sos-btn{width:100%;height:58px;border-radius:16px;background:#fff;color:#EF4444;font-size:17px;font-weight:800;margin-top:16px;box-shadow:0 8px 24px rgba(239,68,68,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+.sos-btn svg{width:22px;height:22px}
+
+.service-type-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.st-item{background:var(--surface);border-radius:16px;padding:16px;text-align:center;box-shadow:var(--shadow-card);cursor:pointer;transition:transform .15s}
+.st-item:active{transform:scale(.97)}
+.st-icon{font-size:28px;margin-bottom:8px}
+.st-name{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:3px}
+.st-desc{font-size:11px;color:var(--muted)}
+
+/* ── WALLET ── */
+.wallet-card{background:linear-gradient(135deg,#0F172A,#1E293B);border-radius:var(--r-card);padding:22px 20px;color:#fff;margin-bottom:16px}
+.wc-label{font-size:12px;color:#94A3B8;margin-bottom:6px}
+.wc-amount{font-size:32px;font-weight:900;margin-bottom:4px}
+.wc-sub{font-size:12px;color:#64748B;margin-bottom:16px}
+.wc-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.wc-action{background:rgba(255,255,255,.07);border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer;border:1px solid rgba(255,255,255,.08)}
+.wca-icon{font-size:20px;margin-bottom:5px}
+.wca-label{font-size:11px;color:#94A3B8;font-weight:500}
+
+/* ── PROFILE ── */
+.profile-header{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.ph-avatar{width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.ph-name{font-size:18px;font-weight:800;margin-bottom:2px}
+.ph-phone{font-size:13px;color:var(--ink2)}
+.menu-list{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow-card);overflow:hidden}
+.menu-item{display:flex;align-items:center;gap:12px;padding:15px 18px;cursor:pointer;transition:background .15s}
+.menu-item:hover{background:var(--surface2)}
+.menu-item+.menu-item{border-top:1px solid var(--line)}
+.mi-icon{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mi-icon svg{width:18px;height:18px}
+.mi-text{flex:1;font-size:14px;font-weight:600;color:var(--ink)}
+.mi-arrow{color:var(--muted)}
+.mi-arrow svg{width:16px;height:16px}
+
+/* ── MODALS ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:100;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .25s;backdrop-filter:blur(4px)}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-sheet{background:var(--surface);border-radius:var(--r-sheet) var(--r-sheet) 0 0;width:100%;max-width:430px;margin:0 auto;padding:24px 20px 40px;transform:translateY(100%);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.modal-overlay.open .modal-sheet{transform:translateY(0)}
+.modal-handle{width:40px;height:4px;background:var(--line);border-radius:99px;margin:0 auto 20px}
+.modal-title{font-size:18px;font-weight:800;margin-bottom:20px;color:var(--ink)}
+.field-label{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:6px}
+.field-input{width:100%;height:48px;border:1.5px solid var(--line);border-radius:var(--r-inp);padding:0 14px;font-family:var(--font);font-size:14px;color:var(--ink);background:var(--surface2);outline:none;direction:rtl}
+.field-input:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px var(--blue-l)}
+.field-group{margin-bottom:16px}
+.modal-btn{width:100%;height:52px;border-radius:var(--r-btn);background:var(--blue);color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:8px}
+
+/* ── BUYING GUIDE ── */
+.guide-step{display:flex;gap:14px;align-items:flex-start;padding:16px;background:var(--surface);border-radius:16px;box-shadow:var(--shadow-card);margin-bottom:10px}
+.gs-num{width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.gs-title{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:4px}
+.gs-desc{font-size:12px;color:var(--ink2);line-height:1.7}
+
+/* ── INSURANCE ── */
+.ins-type{background:var(--surface);border-radius:16px;box-shadow:var(--shadow-card);padding:16px;margin-bottom:10px;cursor:pointer;display:flex;gap:14px;align-items:center;border:2px solid transparent;transition:border-color .2s}
+.ins-type.selected{border-color:var(--blue)}
+.it-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.it-name{font-size:15px;font-weight:700;margin-bottom:3px}
+.it-desc{font-size:12px;color:var(--ink2);line-height:1.5}
+.it-price{font-size:14px;font-weight:800;color:var(--blue);margin-top:4px}
+
+/* ── BACK BTN ── */
+.screen-header{display:flex;align-items:center;gap:12px;padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.back-btn{width:36px;height:36px;border-radius:12px;background:var(--surface2);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.back-btn svg{width:20px;height:20px;color:var(--ink)}
+.sh-title{font-size:16px;font-weight:800;color:var(--ink)}
+
+/* ── TOOL FRAME CONTAINER ── */
+.tool-frame-wrap{position:absolute;inset:0;display:flex;flex-direction:column}
+.tool-frame-wrap .screen-header{flex-shrink:0}
+.tool-frame-wrap iframe{flex:1;border:none;width:100%;background:#fff}
+
+/* ── SCROLL PADDING ── */
+.scroll-content{padding:16px 16px 24px}
+
+/* Fade-up animation */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.animate-in{animation:fadeUp .4s cubic-bezier(.22,1,.36,1) both}
+</style>
+</head>
+<body>
+<div id="app-shell">
+
+  <!-- SCREENS CONTAINER -->
+  <div id="screens">
+
+    <!-- ══════════════════════════════════════
+         HOME SCREEN
+    ══════════════════════════════════════ -->
+    <div class="screen active" id="screen-home">
+      <!-- Topbar -->
+      <div class="topbar">
+        <div class="topbar-logo">
+          <!-- MotoVerse SVG Logo -->
+          <svg viewBox="0 0 180 38" xmlns="http://www.w3.org/2000/svg" height="26">
+            <text x="0" y="28" font-family="'Vazirmatn',sans-serif" font-weight="900" font-size="30" fill="#0F172A" font-style="italic">Moto</text>
+            <text x="76" y="28" font-family="'Vazirmatn',sans-serif" font-weight="900" font-size="30" fill="#2563EB" font-style="italic">Verse</text>
+            <!-- shield icon simplified -->
+            <g transform="translate(156,4)">
+              <path d="M11 0 L22 4 L22 14 C22 20 11 26 11 26 C11 26 0 20 0 14 L0 4 Z" fill="none" stroke="#2563EB" stroke-width="2.2"/>
+              <path d="M7 13 L10 16 L15 10" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </g>
+          </svg>
+        </div>
+        <div class="topbar-actions">
+          <button class="topbar-btn" onclick="openModal('notif-modal')">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-9.33-5M13 17v1a2 2 0 11-4 0v-1m4 0H9"/></svg>
+          </button>
+          <button class="topbar-btn" onclick="showScreen('screen-profile')">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="scroll-content">
+
+        <!-- Bike Profile Card -->
+        <div class="bike-card animate-in" style="animation-delay:.05s;margin-bottom:12px">
+          <div class="bc-top">
+            <div>
+              <div class="bc-label">موتور من</div>
+              <div class="bc-name" id="bike-name-display">موتورم رو ثبت کن</div>
+              <div class="bc-year" id="bike-year-display">برای شخصی‌سازی اپ</div>
+            </div>
+            <button class="bc-edit" onclick="openModal('bike-modal')">ویرایش</button>
+          </div>
+          <div class="bc-plate">
+            <div class="plate-wrap">
+              <div class="plate-flag">
+                <div class="plate-flag-img">
+                  <div class="flag-green"></div>
+                  <div class="flag-white"></div>
+                  <div class="flag-red"></div>
+                </div>
+                <div class="plate-ir">I.R.<br>IRAN</div>
+              </div>
+              <div class="plate-numbers">
+                <div class="plate-top-num" id="plate-top">- - -</div>
+                <div class="plate-bottom-num" id="plate-bottom">- - - - -</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Service Tracker -->
+        <div class="service-card animate-in" style="animation-delay:.1s;margin-bottom:12px">
+          <div class="sc-head">
+            <div class="sc-title">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              یادآور سرویس
+            </div>
+            <span class="sc-badge ok" id="service-status-badge">خوب</span>
+          </div>
+          <div class="sc-progress"><div class="sc-bar" id="service-bar" style="width:35%"></div></div>
+          <div class="sc-info">
+            <span>کیلومتر فعلی: <span class="sc-km" id="current-km">—</span></span>
+            <span>سرویس بعدی: <span class="sc-km" id="next-service-km">—</span></span>
+          </div>
+          <button class="sc-log-btn" onclick="openModal('service-modal')">ثبت سرویس جدید</button>
+        </div>
+
+        <!-- Quick Access -->
+        <div class="animate-in" style="animation-delay:.15s;margin-bottom:16px">
+          <div class="section-title">دسترسی سریع</div>
+          <div class="quick-grid">
+            <div class="quick-item" onclick="showTool('motofix')">
+              <div class="qi-icon" style="background:linear-gradient(135deg,#DBEAFE,#BFDBFE)">
+                <svg fill="none" stroke="#2563EB" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>
+              </div>
+              <span class="qi-label">موتوفیکس</span>
+            </div>
+            <div class="quick-item" onclick="showTool('motosanj')">
+              <div class="qi-icon" style="background:linear-gradient(135deg,#CFFAFE,#A5F3FC)">
+                <svg fill="none" stroke="#06B6D4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+              <span class="qi-label">موتوسنج</span>
+            </div>
+            <div class="quick-item" onclick="showTool('mototype')">
+              <div class="qi-icon" style="background:linear-gradient(135deg,#EDE9FE,#DDD6FE)">
+                <svg fill="none" stroke="#7C3AED" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+              </div>
+              <span class="qi-label">موتوتایپ</span>
+            </div>
+            <div class="quick-item" onclick="showScreen('screen-insurance')">
+              <div class="qi-icon" style="background:linear-gradient(135deg,#DCFCE7,#BBF7D0)">
+                <svg fill="none" stroke="#16A34A" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+              </div>
+              <span class="qi-label">موتوبیمه</span>
+            </div>
+            <div class="quick-item" onclick="showScreen('screen-emergency')">
+              <div class="qi-icon" style="background:linear-gradient(135deg,#FEE2E2,#FECACA)">
+                <svg fill="none" stroke="#EF4444" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+              </div>
+              <span class="qi-label">امداد جاده‌ای</span>
+            </div>
+            <div class="quick-item" onclick="showScreen('screen-market')">
+              <div class="qi-icon" style="background:linear-gradient(135deg,#F3E8FF,#E9D5FF)">
+                <svg fill="none" stroke="#7C3AED" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+              </div>
+              <span class="qi-label">مارکت‌پلیس</span>
+            </div>
+            <div class="quick-item" onclick="showScreen('screen-centers')">
+              <div class="qi-icon" style="background:linear-gradient(135deg,#FEF3C7,#FDE68A)">
+                <svg fill="none" stroke="#D97706" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </div>
+              <span class="qi-label">تعمیرگاه</span>
+            </div>
+            <div class="quick-item" onclick="showScreen('screen-guide')">
+              <div class="qi-icon" style="background:linear-gradient(135deg,#E0F2FE,#BAE6FD)">
+                <svg fill="none" stroke="#0284C7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+              </div>
+              <span class="qi-label">راهنمای خرید</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- MotoWorld News -->
+        <div class="animate-in" style="animation-delay:.2s;margin-bottom:12px">
+          <div class="section-title">دنیای موتور <span>به‌روز</span></div>
+          <div class="news-banner">
+            <div class="nb-inner">
+              <div class="nb-tag">زنده</div>
+              <div class="nb-title">آخرین اخبار دنیای موتورسیکلت</div>
+              <div class="nb-sub">ایران و جهان — همیشه به‌روز</div>
+            </div>
+            <div class="nb-scroll" id="news-scroll">
+              <div class="news-card">
+                <div class="news-card-tag">بازار ایران</div>
+                <div class="news-card-title">واردات موتورهای ۲۵۰cc چینی از سر گرفته شد</div>
+                <div class="news-card-time">۲ ساعت پیش</div>
+              </div>
+              <div class="news-card">
+                <div class="news-card-tag">هوندا</div>
+                <div class="news-card-title">هوندا ADV 350 مدل ۲۰۲۵ رسما معرفی شد</div>
+                <div class="news-card-time">دیروز</div>
+              </div>
+              <div class="news-card">
+                <div class="news-card-tag">نکات فنی</div>
+                <div class="news-card-title">بهترین روغن‌های موتور برای آب‌وهوای ایران</div>
+                <div class="news-card-time">۳ روز پیش</div>
+              </div>
+              <div class="news-card">
+                <div class="news-card-tag">قوانین</div>
+                <div class="news-card-title">تغییرات جدید قوانین تردد موتورسیکلت در تهران</div>
+                <div class="news-card-time">این هفته</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /scroll-content -->
+    </div><!-- /screen-home -->
+
+
+    <!-- ══════════════════════════════════════
+         MOTOFIX IFRAME
+    ══════════════════════════════════════ -->
+    <div class="screen tool-frame-wrap" id="screen-motofix">
+      <div class="screen-header">
+        <button class="back-btn" onclick="showScreen('screen-home')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <span class="sh-title">موتوفیکس — عیب‌یابی هوشمند</span>
+      </div>
+      <iframe src="motofix.html" id="iframe-motofix" title="موتوفیکس"></iframe>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         MOTOSANJ IFRAME
+    ══════════════════════════════════════ -->
+    <div class="screen tool-frame-wrap" id="screen-motosanj">
+      <div class="screen-header">
+        <button class="back-btn" onclick="showScreen('screen-home')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <span class="sh-title">موتوسنج — ارزیاب قیمت</span>
+      </div>
+      <iframe src="motosanj.html" id="iframe-motosanj" title="موتوسنج"></iframe>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         MOTOTYPE IFRAME
+    ══════════════════════════════════════ -->
+    <div class="screen tool-frame-wrap" id="screen-mototype">
+      <div class="screen-header">
+        <button class="back-btn" onclick="showScreen('screen-home')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <span class="sh-title">موتوتایپ — راهنمای انتخاب</span>
+      </div>
+      <iframe src="mototype.html" id="iframe-mototype" title="موتوتایپ"></iframe>
+    </div>
+
+
+    <!-- ══════════════════════════════════════
+         MARKET SCREEN
+    ══════════════════════════════════════ -->
+    <div class="screen" id="screen-market">
+      <div class="screen-header">
+        <button class="back-btn" onclick="showScreen('screen-home')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <span class="sh-title">مارکت‌پلیس</span>
+      </div>
+      <div class="scroll-content">
+        <div class="market-banner parts animate-in">
+          <div class="mb-label">قطعات یدکی</div>
+          <div class="mb-title">قطعه یدکی موتور</div>
+          <div class="mb-sub">بیش از ۲۰۰۰ قطعه برای انواع موتور</div>
+          <button class="mb-btn">مشاهده همه ←</button>
+        </div>
+        <div class="section-title" style="margin-top:4px">پرفروش‌ترین قطعات</div>
+        <div class="product-row" style="margin-bottom:20px">
+          <div class="product-card"><div class="pc-img">🔧</div><div class="pc-body"><div class="pc-name">فیلتر روغن هوندا PCX</div><div class="pc-price">۱۸۵,۰۰۰ تومان</div><button class="pc-add">افزودن به سبد</button></div></div>
+          <div class="product-card"><div class="pc-img">⛽</div><div class="pc-body"><div class="pc-name">شمع NGK موتور ۱۵۰</div><div class="pc-price">۹۵,۰۰۰ تومان</div><button class="pc-add">افزودن به سبد</button></div></div>
+          <div class="product-card"><div class="pc-img">🔩</div><div class="pc-body"><div class="pc-name">تسمه تایم یاماها NMAX</div><div class="pc-price">۳۴۰,۰۰۰ تومان</div><button class="pc-add">افزودن به سبد</button></div></div>
+          <div class="product-card"><div class="pc-img">🛢</div><div class="pc-body"><div class="pc-name">روغن موتور Motul 10W40</div><div class="pc-price">۴۸۰,۰۰۰ تومان</div><button class="pc-add">افزودن به سبد</button></div></div>
+        </div>
+        <div class="market-banner accessories animate-in" style="animation-delay:.1s">
+          <div class="mb-label">لوازم جانبی</div>
+          <div class="mb-title">اکسسوری موتورسیکلت</div>
+          <div class="mb-sub">از کلاه تا کوف‌باگ و جی‌پی‌اس</div>
+          <button class="mb-btn">مشاهده همه ←</button>
+        </div>
+        <div class="section-title" style="margin-top:4px">محبوب‌ترین اکسسوری‌ها</div>
+        <div class="product-row">
+          <div class="product-card"><div class="pc-img">⛑</div><div class="pc-body"><div class="pc-name">کلاه کامل AGV K6</div><div class="pc-price">۸,۵۰۰,۰۰۰ تومان</div><button class="pc-add">افزودن به سبد</button></div></div>
+          <div class="product-card"><div class="pc-img">🧤</div><div class="pc-body"><div class="pc-name">دستکش تابستانه Dainese</div><div class="pc-price">۱,۲۰۰,۰۰۰ تومان</div><button class="pc-add">افزودن به سبد</button></div></div>
+          <div class="product-card"><div class="pc-img">📍</div><div class="pc-body"><div class="pc-name">نگهدارنده گوشی ضدلرزش</div><div class="pc-price">۳۵۰,۰۰۰ تومان</div><button class="pc-add">افزودن به سبد</button></div></div>
+          <div class="product-card"><div class="pc-img">💼</div><div class="pc-body"><div class="pc-name">کوف‌باگ ضدآب ۳۰ لیتر</div><div class="pc-price">۱,۸۰۰,۰۰۰ تومان</div><button class="pc-add">افزودن به سبد</button></div></div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ══════════════════════════════════════
+         EMERGENCY SCREEN
+    ══════════════════════════════════════ -->
+    <div class="screen" id="screen-emergency">
+      <div class="screen-header">
+        <button class="back-btn" onclick="showScreen('screen-home')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <span class="sh-title">امداد جاده‌ای</span>
+      </div>
+      <div class="scroll-content">
+        <div class="emergency-hero animate-in">
+          <div class="eh-icon">
+            <svg fill="none" stroke="#fff" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          </div>
+          <div class="eh-title">به کمک نیاز داری؟</div>
+          <div class="eh-sub">موقعیت مکانی‌ات را به نزدیک‌ترین امدادگر ارسال کن تا در کمتر از ۳۰ دقیقه پیشت باشه</div>
+          <button class="sos-btn" onclick="sendSOS()">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+            ارسال موقعیت و درخواست امداد
+          </button>
+        </div>
+
+        <div class="section-title animate-in" style="animation-delay:.1s">نوع خدمات امداد</div>
+        <div class="service-type-grid animate-in" style="animation-delay:.15s">
+          <div class="st-item">
+            <div class="st-icon">🔧</div>
+            <div class="st-name">خرابی فنی</div>
+            <div class="st-desc">تعمیر در محل</div>
+          </div>
+          <div class="st-item">
+            <div class="st-icon">⛽</div>
+            <div class="st-name">اتمام بنزین</div>
+            <div class="st-desc">رسانیدن سوخت</div>
+          </div>
+          <div class="st-item">
+            <div class="st-icon">🔋</div>
+            <div class="st-name">باتری تخلیه</div>
+            <div class="st-desc">شارژ یا تعویض</div>
+          </div>
+          <div class="st-item">
+            <div class="st-icon">🚚</div>
+            <div class="st-name">حمل موتور</div>
+            <div class="st-desc">انتقال به تعمیرگاه</div>
+          </div>
+        </div>
+
+        <div class="card animate-in" style="animation-delay:.2s">
+          <div class="section-title" style="margin-bottom:10px">تماس اضطراری</div>
+          <div style="display:grid;gap:8px">
+            <button onclick="callNumber('110')" style="display:flex;align-items:center;gap:12px;padding:14px;background:#FEE2E2;border-radius:14px;border:none;cursor:pointer;width:100%">
+              <span style="font-size:24px">🚨</span>
+              <div style="text-align:right">
+                <div style="font-size:14px;font-weight:700;color:#991B1B">اورژانس — ۱۱۵</div>
+                <div style="font-size:12px;color:#DC2626">تماس فوری</div>
+              </div>
+            </button>
+            <button onclick="callNumber('197')" style="display:flex;align-items:center;gap:12px;padding:14px;background:#EFF6FF;border-radius:14px;border:none;cursor:pointer;width:100%">
+              <span style="font-size:24px">🛣</span>
+              <div style="text-align:right">
+                <div style="font-size:14px;font-weight:700;color:#1E40AF">امداد جاده‌ای — ۱۹۷</div>
+                <div style="font-size:12px;color:#3B82F6">امداد خودرو و موتور</div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ══════════════════════════════════════
+         INSURANCE SCREEN
+    ══════════════════════════════════════ -->
+    <div class="screen" id="screen-insurance">
+      <div class="screen-header">
+        <button class="back-btn" onclick="showScreen('screen-home')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <span class="sh-title">موتوبیمه</span>
+      </div>
+      <div class="scroll-content">
+        <div class="card animate-in" style="margin-bottom:16px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+            <span style="font-size:28px">🛡</span>
+            <div>
+              <div style="font-size:16px;font-weight:800">بیمه آنلاین موتورسیکلت</div>
+              <div style="font-size:12px;color:var(--ink2)">صدور آنی — بدون مراجعه حضوری</div>
+            </div>
+          </div>
+          <div style="font-size:13px;color:var(--ink2);line-height:1.8;background:var(--surface2);border-radius:12px;padding:12px;margin-top:8px">
+            نوع بیمه مورد نیاز را انتخاب کن. استعلام قیمت فوری و پرداخت آنلاین.
+          </div>
+        </div>
+
+        <div class="section-title">نوع بیمه</div>
+
+        <div class="ins-type animate-in selected" onclick="selectInsurance(this)" style="animation-delay:.05s">
+          <div class="it-icon" style="background:#DCFCE7">🚗</div>
+          <div>
+            <div class="it-name">بیمه شخص ثالث</div>
+            <div class="it-desc">پوشش خسارت به اشخاص ثالث — اجباری بر اساس قانون</div>
+            <div class="it-price">از ۱,۸۰۰,۰۰۰ تومان / سال</div>
+          </div>
+        </div>
+
+        <div class="ins-type animate-in" onclick="selectInsurance(this)" style="animation-delay:.1s">
+          <div class="it-icon" style="background:#DBEAFE">🏍</div>
+          <div>
+            <div class="it-name">بیمه بدنه</div>
+            <div class="it-desc">پوشش خسارت به موتور در تصادف و حوادث</div>
+            <div class="it-price">از ۴,۵۰۰,۰۰۰ تومان / سال</div>
+          </div>
+        </div>
+
+        <div class="ins-type animate-in" onclick="selectInsurance(this)" style="animation-delay:.15s">
+          <div class="it-icon" style="background:#FEF3C7">🔒</div>
+          <div>
+            <div class="it-name">بیمه سرقت</div>
+            <div class="it-desc">پوشش خسارت در صورت به سرقت رفتن موتور</div>
+            <div class="it-price">از ۲,۲۰۰,۰۰۰ تومان / سال</div>
+          </div>
+        </div>
+
+        <button class="modal-btn animate-in" style="animation-delay:.2s;margin-top:16px" onclick="openModal('insurance-modal')">
+          استعلام قیمت و ادامه
+        </button>
+      </div>
+    </div>
+
+
+    <!-- ══════════════════════════════════════
+         SERVICE CENTERS SCREEN
+    ══════════════════════════════════════ -->
+    <div class="screen" id="screen-centers">
+      <div class="screen-header">
+        <button class="back-btn" onclick="showScreen('screen-home')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <span class="sh-title">نزدیک‌ترین تعمیرگاه</span>
+      </div>
+      <div class="scroll-content">
+        <div class="card animate-in" style="margin-bottom:14px;background:var(--blue-l);border:none">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:24px">📍</span>
+            <div>
+              <div style="font-size:14px;font-weight:700;color:var(--blue)">موقعیت مکانی شما</div>
+              <div style="font-size:12px;color:var(--ink2)">برای نمایش نزدیک‌ترین مراکز، موقعیت را فعال کنید</div>
+            </div>
+            <button onclick="getLocation()" style="margin-right:auto;background:var(--blue);color:#fff;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer">فعال‌سازی</button>
+          </div>
+        </div>
+
+        <div class="section-title">مراکز خدمات نزدیک</div>
+
+        <div class="center-card animate-in">
+          <div class="cc-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 00-1-1h-2a1 1 0 00-1 1v5m4 0H9"/></svg></div>
+          <div class="cc-info">
+            <div class="cc-name">تعمیرگاه تخصصی هوندا — اسماعیلی</div>
+            <div class="cc-addr">تهران، خیابان ولیعصر، نبش کوچه نوروزی</div>
+            <div class="cc-tags">
+              <span class="cc-tag">هوندا</span>
+              <span class="cc-tag">یاماها</span>
+              <span class="cc-tag">سرویس دوره‌ای</span>
+            </div>
+            <div class="cc-actions">
+              <button class="cc-btn primary">رزرو وقت</button>
+              <button class="cc-btn ghost">مسیریابی</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="center-card animate-in" style="animation-delay:.08s">
+          <div class="cc-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 00-1-1h-2a1 1 0 00-1 1v5m4 0H9"/></svg></div>
+          <div class="cc-info">
+            <div class="cc-name">نمایندگی TVS ایران — شعبه مرکزی</div>
+            <div class="cc-addr">تهران، بزرگراه چمران، خروجی همت</div>
+            <div class="cc-tags">
+              <span class="cc-tag">TVS</span>
+              <span class="cc-tag">گارانتی</span>
+              <span class="cc-tag">قطعات اصلی</span>
+            </div>
+            <div class="cc-actions">
+              <button class="cc-btn primary">رزرو وقت</button>
+              <button class="cc-btn ghost">مسیریابی</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="center-card animate-in" style="animation-delay:.16s">
+          <div class="cc-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 00-1-1h-2a1 1 0 00-1 1v5m4 0H9"/></svg></div>
+          <div class="cc-info">
+            <div class="cc-name">گاراژ موتور مهدی — تعمیر تخصصی</div>
+            <div class="cc-addr">تهران، میدان انقلاب، خیابان فخر رازی</div>
+            <div class="cc-tags">
+              <span class="cc-tag">همه برندها</span>
+              <span class="cc-tag">اورژانس</span>
+            </div>
+            <div class="cc-actions">
+              <button class="cc-btn primary">رزرو وقت</button>
+              <button class="cc-btn ghost">مسیریابی</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ══════════════════════════════════════
+         BUYING GUIDE SCREEN
+    ══════════════════════════════════════ -->
+    <div class="screen" id="screen-guide">
+      <div class="screen-header">
+        <button class="back-btn" onclick="showScreen('screen-home')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <span class="sh-title">راهنمای خرید موتور کارکرده</span>
+      </div>
+      <div class="scroll-content">
+        <div class="card animate-in" style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border:none;margin-bottom:16px">
+          <div style="font-size:24px;margin-bottom:8px">📋</div>
+          <div style="font-size:16px;font-weight:800;color:var(--blue);margin-bottom:4px">قبل از خرید موتور کارکرده بخوان</div>
+          <div style="font-size:13px;color:var(--ink2);line-height:1.8">این راهنما کمک می‌کنه موتور سالم بخری و ضرر نکنی. هر مرحله رو جدی بگیر.</div>
+        </div>
+
+        <div class="guide-step animate-in" style="animation-delay:.05s">
+          <div class="gs-num">۱</div>
+          <div><div class="gs-title">کارشناسی فنی موتورسیکلت</div><div class="gs-desc">حتماً قبل از خرید از یک کارشناس معتمد بخواه موتور رو بررسی کنه. تنظیم موتور، وضعیت کلاچ، ترمزها و تایرها را چک کن.</div></div>
+        </div>
+        <div class="guide-step animate-in" style="animation-delay:.1s">
+          <div class="gs-num">۲</div>
+          <div><div class="gs-title">استعلام سند و مدارک</div><div class="gs-desc">سند برگ‌سبز اصلی بهتر از سند سفید است. حتماً مطابقت شماره موتور و شاسی با سند را بررسی کن. برگ سبز قابل انتقال رسمی در دفترخانه است.</div></div>
+        </div>
+        <div class="guide-step animate-in" style="animation-delay:.15s">
+          <div class="gs-num">۳</div>
+          <div><div class="gs-title">استعلام عدم خلافی</div><div class="gs-desc">از طریق سایت پلیس+۱۰ یا دفاتر خدمات الکترونیک قضایی، خلافی‌های موتور را استعلام بگیر. موتور با خلافی زیاد انتقال سند ندارد.</div></div>
+        </div>
+        <div class="guide-step animate-in" style="animation-delay:.2s">
+          <div class="gs-num">۴</div>
+          <div><div class="gs-title">تفاوت سند سفید و برگ‌سبز</div><div class="gs-desc">سند سفید (کارت ماشین قدیمی) برای انتقال در دفترخانه کافی نیست و معمولاً دفترخانه رسمی نمی‌پذیرد. برگ‌سبز (کارت خودرو جدید) قابل انتقال رسمی است.</div></div>
+        </div>
+        <div class="guide-step animate-in" style="animation-delay:.25s">
+          <div class="gs-num">۵</div>
+          <div><div class="gs-title">استعلام بدهی به فروشنده قبلی</div><div class="gs-desc">اگر موتور از نمایندگی خریداری شده، از نمایندگی استعلام بگیر که اقساط کامل پرداخت شده. موتور اقساطی را بدون تسویه‌نامه نخر.</div></div>
+        </div>
+        <div class="guide-step animate-in" style="animation-delay:.3s">
+          <div class="gs-num">۶</div>
+          <div><div class="gs-title">تست رانندگی</div><div class="gs-desc">حتماً موتور را سوار شو. صدای غیرعادی، لرزش، کشش ضعیف، دود آبی از اگزوز و سوختن روغن نشانه‌های اصلی مشکل هستند.</div></div>
+        </div>
+
+        <button class="modal-btn animate-in" style="animation-delay:.35s;margin-top:8px;background:linear-gradient(135deg,var(--blue),var(--cyan))" onclick="showTool('motosanj')">
+          ارزیابی قیمت با موتوسنج
+        </button>
+      </div>
+    </div>
+
+
+    <!-- ══════════════════════════════════════
+         PROFILE SCREEN
+    ══════════════════════════════════════ -->
+    <div class="screen" id="screen-profile">
+      <div class="screen-header">
+        <button class="back-btn" onclick="showScreen('screen-home')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <span class="sh-title">پروفایل من</span>
+      </div>
+      <div class="scroll-content">
+        <div class="profile-header animate-in">
+          <div class="ph-avatar">🏍</div>
+          <div>
+            <div class="ph-name" id="profile-name">موتورسوار</div>
+            <div class="ph-phone">شماره تماس ثبت نشده</div>
+          </div>
+        </div>
+
+        <!-- Wallet Card -->
+        <div class="wallet-card animate-in" style="animation-delay:.05s">
+          <div class="wc-label">کیف پول MotoVerse</div>
+          <div class="wc-amount">۰ تومان</div>
+          <div class="wc-sub">موجودی کیف پول</div>
+          <div class="wc-actions">
+            <div class="wc-action" onclick="openModal('charge-modal')">
+              <div class="wca-icon">💳</div>
+              <div class="wca-label">شارژ کیف</div>
+            </div>
+            <div class="wc-action">
+              <div class="wca-icon">📤</div>
+              <div class="wca-label">برداشت</div>
+            </div>
+            <div class="wc-action">
+              <div class="wca-icon">📋</div>
+              <div class="wca-label">تاریخچه</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-list animate-in" style="animation-delay:.1s">
+          <div class="menu-item" onclick="openModal('bike-modal')">
+            <div class="mi-icon" style="background:#DBEAFE"><svg fill="none" stroke="#2563EB" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg></div>
+            <span class="mi-text">اطلاعات موتور من</span>
+            <div class="mi-arrow"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg></div>
+          </div>
+          <div class="menu-item">
+            <div class="mi-icon" style="background:#DCFCE7"><svg fill="none" stroke="#16A34A" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+            <span class="mi-text">بیمه‌های من</span>
+            <div class="mi-arrow"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg></div>
+          </div>
+          <div class="menu-item">
+            <div class="mi-icon" style="background:#FEF3C7"><svg fill="none" stroke="#D97706" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg></div>
+            <span class="mi-text">سفارشات من</span>
+            <div class="mi-arrow"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg></div>
+          </div>
+          <div class="menu-item">
+            <div class="mi-icon" style="background:#F3E8FF"><svg fill="none" stroke="#7C3AED" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></div>
+            <span class="mi-text">اعلان‌ها</span>
+            <div class="mi-arrow"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg></div>
+          </div>
+          <div class="menu-item">
+            <div class="mi-icon" style="background:#E0F2FE"><svg fill="none" stroke="#0284C7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/></svg></div>
+            <span class="mi-text">پشتیبانی</span>
+            <div class="mi-arrow"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /screens -->
+
+
+  <!-- ══════════════════════════════════════
+       BOTTOM NAVIGATION
+  ══════════════════════════════════════ -->
+  <nav id="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="navTo('home')">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M9 22V12h6v10"/></svg>
+      خانه
+    </div>
+    <div class="nav-item" id="nav-tools" onclick="navTo('tools')">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/></svg>
+      ابزارها
+    </div>
+    <div class="nav-item" id="nav-market" onclick="navTo('market')">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+      مارکت
+    </div>
+    <div class="nav-item" id="nav-emergency" onclick="navTo('emergency')">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      امداد
+    </div>
+    <div class="nav-item" id="nav-profile" onclick="navTo('profile')">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+      من
+    </div>
+  </nav>
+
+</div><!-- /app-shell -->
+
+
+<!-- ══════════════════════════════════════
+     MODALS
+══════════════════════════════════════ -->
+
+<!-- Bike Info Modal -->
+<div class="modal-overlay" id="bike-modal" onclick="closeModalOutside(event,'bike-modal')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">اطلاعات موتور من</div>
+    <div class="field-group">
+      <label class="field-label">برند موتور</label>
+      <select class="field-input" id="bike-brand">
+        <option value="">انتخاب برند</option>
+        <option>هوندا</option><option>یاماها</option><option>TVS</option>
+        <option>کویر موتور</option><option>رهرو</option><option>سایر</option>
+      </select>
+    </div>
+    <div class="field-group">
+      <label class="field-label">مدل موتور</label>
+      <input class="field-input" id="bike-model" placeholder="مثلاً PCX 160" type="text">
+    </div>
+    <div class="field-group">
+      <label class="field-label">سال تولید</label>
+      <input class="field-input" id="bike-year" placeholder="مثلاً ۱۴۰۲" type="text">
+    </div>
+    <div class="field-group">
+      <label class="field-label">پلاک — سه رقم بالا (فارسی)</label>
+      <input class="field-input" id="plate-top-input" placeholder="مثلاً ۱۲۳" type="text" maxlength="3">
+    </div>
+    <div class="field-group">
+      <label class="field-label">پلاک — پنج رقم پایین (فارسی)</label>
+      <input class="field-input" id="plate-bottom-input" placeholder="مثلاً ۵۶۷۸۹" type="text" maxlength="5">
+    </div>
+    <button class="modal-btn" onclick="saveBikeInfo()">ذخیره اطلاعات</button>
+  </div>
+</div>
+
+<!-- Service Log Modal -->
+<div class="modal-overlay" id="service-modal" onclick="closeModalOutside(event,'service-modal')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">ثبت سرویس جدید</div>
+    <div class="field-group">
+      <label class="field-label">کیلومتر فعلی موتور</label>
+      <input class="field-input" id="current-km-input" placeholder="مثلاً ۱۲۵۰۰" type="number">
+    </div>
+    <div class="field-group">
+      <label class="field-label">نوع سرویس</label>
+      <select class="field-input" id="service-type-select">
+        <option>سرویس ۱۰۰۰ کیلومتری</option>
+        <option>سرویس ۳۰۰۰ کیلومتری</option>
+        <option>تعویض روغن</option>
+        <option>سرویس کامل ۶۰۰۰ کیلومتری</option>
+      </select>
+    </div>
+    <div class="field-group">
+      <label class="field-label">بازه سرویس بعدی (کیلومتر)</label>
+      <select class="field-input" id="service-interval">
+        <option value="1000">۱۰۰۰ کیلومتر</option>
+        <option value="2000">۲۰۰۰ کیلومتر</option>
+        <option value="3000" selected>۳۰۰۰ کیلومتر</option>
+        <option value="5000">۵۰۰۰ کیلومتر</option>
+        <option value="6000">۶۰۰۰ کیلومتر</option>
+      </select>
+    </div>
+    <button class="modal-btn" onclick="saveServiceLog()">ثبت سرویس</button>
+  </div>
+</div>
+
+<!-- Tools Sheet -->
+<div class="modal-overlay" id="tools-sheet" onclick="closeModalOutside(event,'tools-sheet')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">ابزارهای هوشمند</div>
+    <div style="display:grid;gap:10px">
+      <div style="display:flex;align-items:center;gap:14px;padding:16px;background:var(--surface2);border-radius:16px;cursor:pointer" onclick="closeModal('tools-sheet');showTool('motofix')">
+        <div style="width:48px;height:48px;border-radius:14px;background:#DBEAFE;display:flex;align-items:center;justify-content:center;font-size:22px">🔍</div>
+        <div><div style="font-size:15px;font-weight:700">موتوفیکس</div><div style="font-size:12px;color:var(--ink2);margin-top:2px">عیب‌یاب هوشمند موتورسیکلت</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;padding:16px;background:var(--surface2);border-radius:16px;cursor:pointer" onclick="closeModal('tools-sheet');showTool('motosanj')">
+        <div style="width:48px;height:48px;border-radius:14px;background:#CFFAFE;display:flex;align-items:center;justify-content:center;font-size:22px">💰</div>
+        <div><div style="font-size:15px;font-weight:700">موتوسنج</div><div style="font-size:12px;color:var(--ink2);margin-top:2px">ارزیاب قیمت موتور کارکرده</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;padding:16px;background:var(--surface2);border-radius:16px;cursor:pointer" onclick="closeModal('tools-sheet');showTool('mototype')">
+        <div style="width:48px;height:48px;border-radius:14px;background:#EDE9FE;display:flex;align-items:center;justify-content:center;font-size:22px">🏆</div>
+        <div><div style="font-size:15px;font-weight:700">موتوتایپ</div><div style="font-size:12px;color:var(--ink2);margin-top:2px">راهنمای انتخاب موتور مناسب</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Insurance Modal -->
+<div class="modal-overlay" id="insurance-modal" onclick="closeModalOutside(event,'insurance-modal')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">استعلام بیمه موتورسیکلت</div>
+    <div class="field-group">
+      <label class="field-label">شماره پلاک موتور</label>
+      <input class="field-input" placeholder="پلاک موتور را وارد کنید" type="text">
+    </div>
+    <div class="field-group">
+      <label class="field-label">سال تولید موتور</label>
+      <input class="field-input" placeholder="مثلاً ۱۴۰۰" type="text">
+    </div>
+    <div class="field-group">
+      <label class="field-label">شماره موبایل</label>
+      <input class="field-input" placeholder="۰۹۱۲..." type="tel">
+    </div>
+    <button class="modal-btn" onclick="closeModal('insurance-modal');showToast('استعلام شما ارسال شد. به‌زودی با شما تماس می‌گیریم.')">
+      استعلام قیمت
+    </button>
+  </div>
+</div>
+
+<!-- Notif modal -->
+<div class="modal-overlay" id="notif-modal" onclick="closeModalOutside(event,'notif-modal')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">اعلان‌ها</div>
+    <div style="text-align:center;padding:30px 0;color:var(--muted)">
+      <div style="font-size:40px;margin-bottom:12px">🔔</div>
+      <div style="font-size:14px">اعلان جدیدی ندارید</div>
+    </div>
+  </div>
+</div>
+
+<!-- Charge Wallet Modal -->
+<div class="modal-overlay" id="charge-modal" onclick="closeModalOutside(event,'charge-modal')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">شارژ کیف پول</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+      <button onclick="setAmount(100000)" style="padding:14px;background:var(--surface2);border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;border:2px solid transparent" class="amount-btn">۱۰۰,۰۰۰ تومان</button>
+      <button onclick="setAmount(200000)" style="padding:14px;background:var(--surface2);border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;border:2px solid transparent" class="amount-btn">۲۰۰,۰۰۰ تومان</button>
+      <button onclick="setAmount(500000)" style="padding:14px;background:var(--surface2);border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;border:2px solid transparent" class="amount-btn">۵۰۰,۰۰۰ تومان</button>
+      <button onclick="setAmount(1000000)" style="padding:14px;background:var(--surface2);border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;border:2px solid transparent" class="amount-btn">۱,۰۰۰,۰۰۰ تومان</button>
+    </div>
+    <div class="field-group">
+      <label class="field-label">یا مبلغ دلخواه (تومان)</label>
+      <input class="field-input" id="custom-amount" placeholder="مبلغ را وارد کنید" type="number">
+    </div>
+    <button class="modal-btn" onclick="closeModal('charge-modal');showToast('درگاه پرداخت به‌زودی فعال می‌شود.')">
+      پرداخت و شارژ
+    </button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" style="position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:#0F172A;color:#fff;padding:12px 20px;border-radius:14px;font-size:13px;font-weight:600;z-index:999;opacity:0;pointer-events:none;transition:all .3s;max-width:320px;text-align:center;direction:rtl;border:1px solid rgba(255,255,255,.1)"></div>
+
+
+<script>
+/* ── STATE ── */
+const state = {
+  currentScreen: 'home',
+  bike: JSON.parse(localStorage.getItem('mv_bike') || '{}'),
+  service: JSON.parse(localStorage.getItem('mv_service') || '{}'),
+};
+
+/* ── SCREEN NAVIGATION ── */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById(id);
+  if (target) target.classList.add('active');
+  state.currentScreen = id.replace('screen-', '');
+  // Sync bottom nav
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navMap = { home:'nav-home', market:'nav-market', emergency:'nav-emergency', profile:'nav-profile' };
+  const navId = navMap[state.currentScreen];
+  if (navId) document.getElementById(navId)?.classList.add('active');
+}
+
+function showTool(tool) {
+  const map = { motofix:'screen-motofix', motosanj:'screen-motosanj', mototype:'screen-mototype' };
+  showScreen(map[tool]);
+}
+
+function navTo(dest) {
+  if (dest === 'tools') { openModal('tools-sheet'); return; }
+  showScreen('screen-' + dest);
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('nav-' + dest)?.classList.add('active');
+}
+
+/* ── MODALS ── */
+function openModal(id) {
+  document.getElementById(id)?.classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id)?.classList.remove('open');
+}
+function closeModalOutside(e, id) {
+  if (e.target === document.getElementById(id)) closeModal(id);
+}
+
+/* ── BIKE INFO ── */
+function saveBikeInfo() {
+  const brand = document.getElementById('bike-brand').value;
+  const model = document.getElementById('bike-model').value;
+  const year = document.getElementById('bike-year').value;
+  const plateTop = document.getElementById('plate-top-input').value;
+  const plateBottom = document.getElementById('plate-bottom-input').value;
+
+  state.bike = { brand, model, year, plateTop, plateBottom };
+  localStorage.setItem('mv_bike', JSON.stringify(state.bike));
+  updateBikeDisplay();
+  closeModal('bike-modal');
+  showToast('اطلاعات موتور ذخیره شد ✓');
+}
+
+function updateBikeDisplay() {
+  const b = state.bike;
+  if (b.brand || b.model) {
+    document.getElementById('bike-name-display').textContent = (b.brand ? b.brand + ' ' : '') + (b.model || '');
+    document.getElementById('bike-year-display').textContent = b.year ? 'مدل ' + b.year : 'موتور من';
+    document.getElementById('profile-name').textContent = 'صاحب ' + (b.model || 'موتور');
+  }
+  if (b.plateTop) document.getElementById('plate-top').textContent = b.plateTop;
+  if (b.plateBottom) document.getElementById('plate-bottom').textContent = b.plateBottom;
+  // prefill inputs
+  if (b.brand) document.getElementById('bike-brand').value = b.brand;
+  if (b.model) document.getElementById('bike-model').value = b.model;
+  if (b.year) document.getElementById('bike-year').value = b.year;
+  if (b.plateTop) document.getElementById('plate-top-input').value = b.plateTop;
+  if (b.plateBottom) document.getElementById('plate-bottom-input').value = b.plateBottom;
+}
+
+/* ── SERVICE TRACKER ── */
+function saveServiceLog() {
+  const km = parseInt(document.getElementById('current-km-input').value);
+  const interval = parseInt(document.getElementById('service-interval').value);
+  if (!km) { showToast('کیلومتر را وارد کنید'); return; }
+
+  state.service = { lastKm: km, interval, nextKm: km + interval, date: new Date().toLocaleDateString('fa-IR') };
+  localStorage.setItem('mv_service', JSON.stringify(state.service));
+  updateServiceDisplay();
+  closeModal('service-modal');
+  showToast(`سرویس ثبت شد — سرویس بعدی: ${km + interval} کیلومتر`);
+}
+
+function updateServiceDisplay() {
+  const s = state.service;
+  if (!s.lastKm) return;
+  const progress = Math.min(100, Math.round((s.lastKm / s.nextKm) * 100));
+  document.getElementById('current-km').textContent = s.lastKm.toLocaleString('fa-IR') + ' کیلومتر';
+  document.getElementById('next-service-km').textContent = s.nextKm.toLocaleString('fa-IR') + ' کیلومتر';
+  document.getElementById('service-bar').style.width = progress + '%';
+
+  const badge = document.getElementById('service-status-badge');
+  if (progress < 70) { badge.className = 'sc-badge ok'; badge.textContent = 'خوب'; }
+  else if (progress < 90) { badge.className = 'sc-badge warn'; badge.textContent = 'نزدیک سرویس'; }
+  else { badge.className = 'sc-badge soon'; badge.textContent = 'نیاز به سرویس'; }
+}
+
+/* ── INSURANCE ── */
+function selectInsurance(el) {
+  document.querySelectorAll('.ins-type').forEach(i => i.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+/* ── EMERGENCY ── */
+function sendSOS() {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      pos => showToast(`موقعیت ارسال شد ✓ امدادگر در راه است`),
+      () => showToast('لطفاً موقعیت مکانی دستگاه را فعال کنید')
+    );
+  } else {
+    showToast('مرورگر شما از GPS پشتیبانی نمی‌کند');
+  }
+}
+
+function getLocation() {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      pos => showToast('موقعیت شما شناسایی شد ✓'),
+      () => showToast('لطفاً دسترسی GPS را فعال کنید')
+    );
+  }
+}
+
+function callNumber(num) {
+  window.location.href = 'tel:' + num;
+}
+
+/* ── WALLET ── */
+function setAmount(amount) {
+  document.getElementById('custom-amount').value = amount;
+}
+
+/* ── TOAST ── */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.opacity = '1';
+  t.style.transform = 'translateX(-50%) translateY(0)';
+  setTimeout(() => {
+    t.style.opacity = '0';
+    t.style.transform = 'translateX(-50%) translateY(20px)';
+  }, 3000);
+}
+
+/* ── INIT ── */
+function init() {
+  updateBikeDisplay();
+  updateServiceDisplay();
+}
+
+init();
+</script>
+</body>
+</html>
